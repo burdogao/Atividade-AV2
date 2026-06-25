@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadeado Seguro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #1a1a3e, #16213e);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lock-box {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 50px 40px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .padlock {
+      font-size: 130px;
+      margin-bottom: 20px;
+      transition: all 0.6s ease;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 30px;
+      background: linear-gradient(90deg, #00ffcc, #ff00cc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .info {
+      margin-bottom: 20px;
+      opacity: 0.9;
+      font-size: 1.1rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 16px;
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      color: white;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #00ffcc;
+      box-shadow: 0 0 20px rgba(0, 255, 204, 0.4);
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+
+    #set-btn, #unlock-btn {
+      background: #00ffcc;
+      color: #000;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 255, 204, 0.3);
+    }
+
+    .secondary {
+      background: transparent;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: white;
+    }
+
+    .message {
+      margin-top: 15px;
+      min-height: 28px;
+      font-weight: 500;
+    }
+
+    .success { color: #00ff88; }
+    .error { color: #ff3366; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="lock-box">
+    <div id="padlock" class="padlock">🔒</div>
+    <h1>Cadeado Seguro</h1>
+    
+    <!-- Criar Senha -->
+    <div id="set-screen">
+      <p class="info">Crie sua senha</p>
+      <input type="password" id="set-password" placeholder="Digite sua senha">
+      <input type="password" id="confirm-password" placeholder="Confirme sua senha">
+      <button id="set-btn">Salvar Senha</button>
+      <p id="set-message" class="message"></p>
+    </div>
+
+    <!-- Desbloquear -->
+    <div id="unlock-screen" class="hidden">
+      <p class="info">Digite a senha para abrir</p>
+      <input type="password" id="unlock-password" placeholder="Senha">
+      <button id="unlock-btn">Desbloquear</button>
+      <p id="unlock-message" class="message"></p>
+      <button id="change-btn" class="secondary">Mudar Senha</button>
+    </div>
+  </div>
+
+  <script>
+    const padlock = document.getElementById('padlock');
+    const setScreen = document.getElementById('set-screen');
+    const unlockScreen = document.getElementById('unlock-screen');
+
+    const setPasswordInput = document.getElementById('set-password');
+    const confirmPasswordInput = document.getElementById('confirm-password');
+    const setBtn = document.getElementById('set-btn');
+    const setMessage = document.getElementById('set-message');
+
+    const unlockPasswordInput = document.getElementById('unlock-password');
+    const unlockBtn = document.getElementById('unlock-btn');
+    const unlockMessage = document.getElementById('unlock-message');
+    const changeBtn = document.getElementById('change-btn');
+
+    let savedPassword = localStorage.getItem('lockPassword');
+
+    if (savedPassword) {
+      setScreen.classList.add('hidden');
+      unlockScreen.classList.remove('hidden');
+    }
+
+    // Criar Senha
+    setBtn.addEventListener('click', () => {
+      const pass1 = setPasswordInput.value.trim();
+      const pass2 = confirmPasswordInput.value.trim();
+
+      if (pass1.length < 4) {
+        setMessage.textContent = "❌ Senha deve ter no mínimo 4 caracteres";
+        setMessage.className = "message error";
+        return;
+      }
+      if (pass1 !== pass2) {
+        setMessage.textContent = "❌ As senhas não coincidem";
+        setMessage.className = "message error";
+        return;
+      }
+
+      localStorage.setItem('lockPassword', pass1);
+      savedPassword = pass1;
+
+      setMessage.textContent = "✅ Senha salva!";
+      setMessage.className = "message success";
+
+      setTimeout(() => {
+        setScreen.classList.add('hidden');
+        unlockScreen.classList.remove('hidden');
+      }, 1000);
+    });
+
+    // Desbloquear
+    unlockBtn.addEventListener('click', () => {
+      if (unlockPasswordInput.value.trim() === savedPassword) {
+        padlock.textContent = "🔓";
+        unlockMessage.textContent = "✅ Aberto com sucesso!";
+        unlockMessage.className = "message success";
+        createConfetti();
+      } else {
+        unlockMessage.textContent = "❌ Senha errada!";
+        unlockMessage.className = "message error";
+        padlock.style.animation = 'shake 0.5s';
+        setTimeout(() => padlock.style.animation = '', 500);
+      }
+    });
+
+    unlockPasswordInput.addEventListener('keypress', e => {
+      if (e.key === 'Enter') unlockBtn.click();
+    });
+
+    // Mudar senha
+    changeBtn.addEventListener('click', () => {
+      if (confirm("Mudar a senha?")) {
+        localStorage.removeItem('lockPassword');
+        location.reload();
+      }
+    });
+
+    function createConfetti() {
+      for (let i = 0; i < 80; i++) {
+        const c = document.createElement('div');
+        c.textContent = '✨';
+        c.style.position = 'fixed';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.top = '-30px';
+        c.style.fontSize = '25px';
+        c.style.zIndex = 9999;
+        document.body.appendChild(c);
+        
+        setTimeout(() => {
+          c.style.transition = 'all 3s';
+          c.style.top = '100vh';
+          c.style.transform = `rotate(${Math.random()*1000}deg)`;
+        }, 100);
+        
+        setTimeout(() => c.remove(), 3500);
+      }
+    }
+  </script>
+</body>
+</html>
